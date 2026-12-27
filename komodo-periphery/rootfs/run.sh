@@ -73,6 +73,25 @@ PERIPHERY_STATS_POLLING_RATE=$(option monitoring_interval 30-sec)
 PERIPHERY_CONTAINER_STATS_POLLING_RATE=$(option container_stats_interval 1-min)
 PERIPHERY_INCLUDE_DISK_MOUNTS=$(list include_disk_mounts)
 PERIPHERY_EXCLUDE_DISK_MOUNTS=$(list exclude_disk_mounts)
+# Docker exposes one filesystem at several paths. Count it once unless
+# the user selected specific mounts. Keep distinct media disks visible.
+if [[ -z "$PERIPHERY_INCLUDE_DISK_MOUNTS" ]]; then
+    PERIPHERY_EXCLUDE_DISK_MOUNTS=$(awk -v skip="$PERIPHERY_EXCLUDE_DISK_MOUNTS" '
+        BEGIN {
+            n = split(skip, paths, ",")
+            for (i = 1; i <= n; i++) excluded[paths[i]] = 1
+            n = split("/share /media /data /config /etc/hostname /etc/hosts /etc/resolv.conf", paths)
+        }
+        { device[$5] = $3 }
+        END {
+            for (i = 1; i <= n; i++) {
+                path = paths[i]
+                if (!(path in device) || path in excluded) continue
+                if (seen[device[path]]++) skip = skip (skip ? "," : "") path
+            }
+            print skip
+        }' /proc/self/mountinfo)
+fi
 export PERIPHERY_STATS_POLLING_RATE PERIPHERY_CONTAINER_STATS_POLLING_RATE
 export PERIPHERY_INCLUDE_DISK_MOUNTS PERIPHERY_EXCLUDE_DISK_MOUNTS
 

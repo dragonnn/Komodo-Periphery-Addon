@@ -1,66 +1,13 @@
-# Security Policy
+# Security
 
-## Supported Versions
+Only connect a trusted Core. This app needs protection mode off for the Docker API and host PID namespace.
 
-We provide security updates for the following versions:
+- Docker socket access effectively grants administrative control of the host. Disabling terminal and container exec features reduces direct shell access, but Core can still deploy privileged containers.
+- Host PID access lets Periphery collect process statistics and physical network counters. Process names and arguments may expose sensitive information to Core users. Avoid passing secrets in command lines.
+- The app can modify shared files, media and its own configuration. It does not request full hardware access, additional Linux capabilities or host networking. The default AppArmor policy remains enabled.
+- Restrict inbound port 8120 to Core and leave TLS enabled. Pin trusted Core public keys. Remove and revoke onboarding keys after enrollment.
+- Protect app backups, which include identity keys and may include credentials. Review upstream release notes before merging update PRs.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.18.x  | :white_check_mark: |
-| < 1.18  | :x:                |
+## Reporting problems
 
-## Reporting a Vulnerability
-
-We take security vulnerabilities seriously. If you discover a security vulnerability, please follow these steps:
-
-### 1. Do NOT create a public issue
-
-Please do not report security vulnerabilities through public GitHub issues, discussions, or pull requests.
-
-### 2. Send a private report
-
-Instead, please send an email to [your-security-email@domain.com] with the following information:
-
-- Type of issue (e.g., buffer overflow, SQL injection, cross-site scripting, etc.)
-- Full paths of source file(s) related to the manifestation of the issue
-- The location of the affected source code (tag/branch/commit or direct URL)
-- Any special configuration required to reproduce the issue
-- Step-by-step instructions to reproduce the issue
-- Proof-of-concept or exploit code (if possible)
-- Impact of the issue, including how an attacker might exploit the issue
-
-### 3. What to expect
-
-- You will receive a response within 48 hours acknowledging receipt of your report
-- We will investigate the issue and provide an initial assessment within 5 business days
-- We will keep you informed of our progress throughout the investigation
-- We will notify you when the issue is fixed
-
-### 4. Responsible disclosure
-
-We request that you:
-
-- Give us reasonable time to fix the issue before making it public
-- Do not access or modify data that doesn't belong to you
-- Do not perform actions that could harm our service or users
-- Do not share the vulnerability with others until we have addressed it
-
-## Security Best Practices
-
-When using this add-on:
-
-1. **Use strong passkeys**: If using standalone mode, ensure your passkey is strong and unique
-2. **Enable SSL**: Use SSL/TLS encryption in production environments
-3. **Limit network access**: Restrict network access to the add-on to authorized sources only
-4. **Keep updated**: Always use the latest version of the add-on
-5. **Monitor logs**: Regularly review add-on logs for suspicious activity
-6. **Docker security**: Follow Docker security best practices for the underlying system
-
-## Known Security Considerations
-
-- The add-on requires access to the Docker socket, which provides significant system access
-- Network traffic may be unencrypted if SSL is disabled
-- Container exec functionality provides shell access to containers
-- Terminal functionality may expose sensitive information in logs
-
-Thank you for helping to keep our project secure!
+Do not publish secrets, private logs or vulnerability details in issues. Use GitHub's private vulnerability reporting option if enabled. Otherwise request a private contact channel from the maintainer without disclosing details. For upstream issues see [Komodo's security page](https://github.com/moghtech/komodo/security).

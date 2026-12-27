@@ -49,7 +49,11 @@ for run in upgrade restart; do
     grep -Fq "Public Key: $identity" /tmp/log
     grep -Fq "$core" /tmp/log
     grep -Fq 'disable_container_terminals: true' /tmp/log
-    grep -Fq 'exclude_disk_mounts: ["/dev", "/sys"]' /tmp/log
+    grep -Fq 'exclude_disk_mounts: ["/dev", "/sys"' /tmp/log
+    # Docker's standard bind mounts normally live on the same filesystem.
+    if [[ $(stat -c %d /etc/hostname) == "$(stat -c %d /etc/hosts)" ]]; then
+        grep -Fq '"/etc/hosts"' /tmp/log
+    fi
     sha256sum -c /tmp/before
     test -d /share/komodo/repos
     test -d /share/komodo/builds
@@ -58,9 +62,11 @@ for run in upgrade restart; do
     echo "Passed inbound $run"
 done
 
-jq '.ssl_enabled=false | .repo_directory="/share/custom repos"' /data/options.json > /tmp/options
+jq '.include_disk_mounts=["/etc/hostname","/etc/hosts"] | .ssl_enabled=false | .repo_directory="/share/custom repos"' /data/options.json > /tmp/options
 cp /tmp/options /data/options.json
 start 'Server starting on http://[::]:8120'
+grep -Fq 'include_disk_mounts: ["/etc/hostname", "/etc/hosts"]' /tmp/log
+grep -Fq 'exclude_disk_mounts: ["/dev", "/sys"]' /tmp/log
 test -d '/share/custom repos'
 stop
 echo "Passed custom paths and explicit HTTP"

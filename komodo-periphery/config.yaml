@@ -1,5 +1,6 @@
 name: "Komodo Periphery"
-description: "Komodo Periphery Server - Manages containers on remote servers"
+description: "Monitor the Home Assistant host and manage Docker resources from Komodo Core"
+url: "https://github.com/dragonnn/Komodo-Periphery-Addon"
 version: "2.4.0"
 slug: "komodo-periphery"
 init: false
@@ -9,19 +10,17 @@ arch:
 startup: services
 boot: auto
 host_network: false
-privileged:
-  - SYS_ADMIN
-full_access: true
+# Periphery reads /proc/1/net/dev and enumerates processes through /proc.
+host_pid: true
 docker_api: true
 ports:
   8120/tcp: 8120
 ports_description:
-  8120/tcp: Periphery API (HTTPS)
+  8120/tcp: Core to Periphery (inbound only)
 map:
-  - addon_config:rw
+  - app_config:rw
   - share:rw
   - media:rw
-  - ssl:rw
 options:
   connection_mode: "inbound"
   core_url: ""

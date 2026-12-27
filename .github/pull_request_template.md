@@ -1,44 +1,11 @@
-## Description
-Brief description of the changes in this pull request.
+## Change
 
-## Type of Change
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Documentation update
-- [ ] Performance improvement
-- [ ] Code refactoring
+Describe the change and any impact on existing installations, permissions or Core compatibility.
 
-## Testing
-- [ ] Tested locally with Docker build
-- [ ] Tested in Home Assistant environment
-- [ ] Tested with Komodo Core connection
-- [ ] Tested standalone mode
-- [ ] All existing tests pass
-- [ ] New tests added (if applicable)
+## Verification
 
-## Configuration Changes
-- [ ] No configuration changes
-- [ ] New configuration options added
-- [ ] Existing configuration options modified
-- [ ] Configuration validation updated
+List the checks run and any untested platforms. Include migration or rollback steps if needed.
 
-## Documentation
-- [ ] No documentation changes needed
-- [ ] README.md updated
-- [ ] CHANGELOG.md updated
-- [ ] Configuration documentation updated
-
-## Screenshots (if applicable)
-Add screenshots to help explain your changes.
-
-## Checklist
-- [ ] My code follows the code style of this project
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have made corresponding changes to the documentation
-- [ ] My changes generate no new warnings
-- [ ] Any dependent changes have been merged and published
-
-## Additional Notes
-Add any other notes about the pull request here.
+- [ ] Image builds and smoke tests pass
+- [ ] Documentation and app changelog updated where applicable
+- [ ] Logs and examples contain no secrets

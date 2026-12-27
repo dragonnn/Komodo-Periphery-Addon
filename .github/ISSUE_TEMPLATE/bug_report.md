@@ -1,44 +1,21 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: ''
-labels: 'bug'
-assignees: ''
-
+about: Report a startup, connection, monitoring or Docker problem
+labels: bug
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## What happened?
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+Describe what you expected and how to reproduce the problem.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Environment
 
-**Configuration**
-Please provide your add-on configuration (remove sensitive information):
-```yaml
-core_url: "..."
-monitoring_interval: "..."
-# ... other config options
-```
+- Home Assistant and Supervisor versions
+- Architecture
+- App, Periphery and Core versions
+- Inbound or outbound connection
+- Protection mode and relevant settings
 
-**Logs**
-Please provide relevant log output from the add-on:
-```
-[Paste log output here]
-```
+## Diagnostics
 
-**Environment (please complete the following information):**
-- Home Assistant Version: [e.g. 2024.8.0]
-- Add-on Version: [e.g. 2.0.0]
-- Architecture: [e.g. amd64, aarch64]
-- Docker Version: [if relevant]
-
-**Additional context**
-Add any other context about the problem here.
+Include only the relevant log lines. Redact keys, credentials, addresses, process arguments and other sensitive information. For security reports, follow SECURITY.md.

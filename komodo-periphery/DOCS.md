@@ -39,3 +39,24 @@ Use a single HTTPS or WSS address with a trusted TLS certificate, including the 
 Pinning the Core public key is recommended. With an empty list in outbound mode, Periphery trusts the first successful login and saves the key under `/data/keys/`. Outbound mode disables the listener. You can clear the host port mapping in Home Assistant. The `ssl_enabled` option only affects inbound connections.
 
 See [Komodo's connection guide](https://docs.mogh.tech/komodo/docs/setup/connect-servers) for onboarding and key rotation.
+
+## Monitoring and storage
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `monitoring_interval` | `30-sec` | Refresh CPU, load, memory, swap, processes, disks and network counters |
+| `container_stats_interval` | `1-min` | Refresh Docker container statistics |
+| `include_disk_mounts` | `[]` | Select exact mount paths visible inside the app |
+| `exclude_disk_mounts` | `[/dev, /proc, /sys]` | Omit exact mount paths, including any also selected above |
+| `stack_directory` | `/share/komodo/stacks` | Compose stacks |
+| `repo_directory` | `/share/komodo/repos` | Git checkouts |
+| `build_directory` | `/share/komodo/builds` | Build contexts |
+| `disable_terminals` | `false` | Disable Periphery terminal sessions |
+| `disable_container_exec` | `false` | Disable container exec and attach |
+| `logging_level` | `info` | Choose trace, debug, info, warn or error |
+
+Host PID access lets Periphery read host processes and traffic from `/proc/1/net/dev` while the app keeps its own network namespace. Periphery counts physical interfaces by name and skips virtual interfaces, bridges and tunnels. Allow at least two samples for traffic deltas. Core has its own collection interval.
+
+Disk statistics cover mounted filesystems visible to the app. With an empty include list the app drops repeated standard Docker and Home Assistant mounts on the same filesystem, preferring `/share`. To select one or more mounts explicitly, use the paths as seen inside the app. The app maps `/config` (app configuration), `/share` and `/media` read-write. The host's shared `/ssl` folder is no longer mounted. Move any custom paths using it before updating. Periphery's own TLS files stay in `/data/ssl`.
+
+After updating, check the server's CPU count, memory total, disk sizes and network graph in Core. Check container statistics separately. If host traffic is missing, verify protection mode is off. The container health check reports whether Core is connected.
