@@ -77,16 +77,10 @@ mkdir -p /etc/komodo/ssl
 mkdir -p /data/config
 mkdir -p /data/logs
 
-# Generate a legacy passkey only when no authentication or core_url is configured.
-if bashio::var.is_empty "${passkey}" && bashio::var.is_empty "${core_url}" && bashio::var.is_empty "${core_public_keys}"; then
-    # Use alternative method if openssl is not available
-    if command -v openssl >/dev/null 2>&1; then
-        passkey=$(openssl rand -hex 32)
-    else
-        # Fallback: use /dev/urandom with od
-        passkey=$(head -c 32 /dev/urandom | od -A n -t x1 | tr -d ' \n')
-    fi
-    bashio::log.info "Generated random passkey for authentication"
+# 2.4 ignores passkeys. Never accept an arbitrary first inbound connection.
+if [[ -z "${core_public_keys//[[:space:],]/}" ]]; then
+    bashio::log.error "Set core_public_keys before starting. Periphery 2.4 removed passkey authentication."
+    exit 1
 fi
 
 # Get Home Assistant internal IP for SSL certificate (prefer IPv4)

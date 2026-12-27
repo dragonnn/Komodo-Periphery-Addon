@@ -1,5 +1,9 @@
 ## What's changed
 
+## Version 2.4.0
+- Pin Periphery to 2.4.0. Upgrade Core first and back up Core and the add-on before updating. Older versions cannot read upgraded private keys.
+- Passkey authentication has been removed upstream. Set `core_public_keys` to the trusted Core public key before updating an inbound installation.
+
 ## Version 2.1.0
 - Updated Docker CLI installation to use official Docker repository for better API compatibility
 - S6-overlay now automatically fetches the latest version at build time
