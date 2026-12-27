@@ -22,17 +22,42 @@ unset PERIPHERY_CONFIG_PATHS
 export PERIPHERY_ROOT_DIRECTORY=/data
 export PERIPHERY_PRIVATE_KEY=file:/data/periphery.key
 
-PERIPHERY_CORE_PUBLIC_KEYS=$(list core_public_keys)
-if [[ -z "${PERIPHERY_CORE_PUBLIC_KEYS//[[:space:],]/}" ]]; then
-    echo "Set core_public_keys before starting. Periphery 2.4 removed passkey authentication." >&2
+fail() {
+    echo "$1" >&2
     exit 1
-fi
-export PERIPHERY_CORE_PUBLIC_KEYS
+}
 
-# Periphery creates its own TLS material under the root directory's ssl/ folder.
-export PERIPHERY_SERVER_ENABLED=true PERIPHERY_PORT=8120
-PERIPHERY_SSL_ENABLED=$(option ssl_enabled true)
-export PERIPHERY_SSL_ENABLED
+mode=$(option connection_mode inbound)
+keys=$(list core_public_keys)
+if [[ -n "${keys//[[:space:],]/}" ]]; then
+    export PERIPHERY_CORE_PUBLIC_KEYS="$keys"
+elif [[ "$mode" == inbound ]]; then
+    fail "Set core_public_keys before starting. Periphery 2.4 removed passkey authentication."
+fi
+
+case "$mode" in
+    inbound)
+        # Periphery manages TLS files under /data/ssl.
+        export PERIPHERY_SERVER_ENABLED=true PERIPHERY_PORT=8120
+        PERIPHERY_SSL_ENABLED=$(option ssl_enabled true)
+        export PERIPHERY_SSL_ENABLED
+        ;;
+    outbound)
+        PERIPHERY_CORE_ADDRESS=$(option core_url "")
+        PERIPHERY_CONNECT_AS=$(option connect_as "")
+        [[ "$PERIPHERY_CORE_ADDRESS" =~ ^(https|wss)://[^[:space:],@/?#]+/?$ ]] ||
+            fail "Set core_url to a single https:// or wss:// Core address."
+        [[ -n "${PERIPHERY_CONNECT_AS//[[:space:]]/}" ]] ||
+            fail "Set connect_as to the server name in Core."
+        export PERIPHERY_SERVER_ENABLED=false
+        export PERIPHERY_CORE_ADDRESS PERIPHERY_CONNECT_AS
+        onboarding_key=$(option onboarding_key "")
+        if [[ -n "$onboarding_key" ]]; then
+            export PERIPHERY_ONBOARDING_KEY="$onboarding_key"
+        fi
+        ;;
+    *) fail "Unknown connection_mode. Choose inbound or outbound." ;;
+esac
 
 PERIPHERY_STACK_DIR=$(option stack_directory /share/komodo/stacks)
 PERIPHERY_REPO_DIR=$(option repo_directory /share/komodo/repos)

@@ -64,4 +64,22 @@ start 'Server starting on http://[::]:8120'
 test -d '/share/custom repos'
 stop
 echo "Passed custom paths and explicit HTTP"
+
+reject '{"connection_mode":"outbound"}' 'core_url'
+reject '{"connection_mode":"outbound","core_url":"https://localhost"}' 'connect_as'
+reject '{"connection_mode":"outbound","core_url":"http://localhost","connect_as":"ha"}' 'core_url'
+reject '{"connection_mode":"typo"}' 'connection_mode'
+
+echo '{"connection_mode":"outbound","core_url":"https://127.0.0.1:9120","connect_as":"ha","onboarding_key":"test-private-value"}' > /data/options.json
+start 'Initiating outbound connection to wss://127.0.0.1:9120/ws/periphery?server=ha'
+grep -Fq 'server_enabled: Some(false)' /tmp/log
+if grep -Eq 'Server starting on|test-private-value' /tmp/log; then exit 1; fi
+stop
+jq --arg key "$core" 'del(.onboarding_key) | .core_public_keys=[$key]' /data/options.json > /tmp/options
+cp /tmp/options /data/options.json
+start 'Initiating outbound connection'
+grep -Fq 'onboarding_key: None' /tmp/log
+grep -Fq "$core" /tmp/log
+stop
+echo "Passed outbound startup with and without onboarding"
 TEST

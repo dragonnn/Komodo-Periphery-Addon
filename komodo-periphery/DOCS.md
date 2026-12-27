@@ -20,3 +20,22 @@ ssl_enabled: true
 Set the server address in Core to `https://<home-assistant-host>:8120`. Restrict access to Core. Compare the public key in the app log with the key shown in Core before approving a new identity.
 
 The default stack, repository and build directories remain under `/share/komodo/` in `stacks`, `repos` and `builds`. Back up this shared storage separately from app data. Keep custom paths on persistent storage.
+
+## Outbound setup
+
+Choose this mode when Periphery should initiate the connection. Inbound remains the default even if you previously entered a `core_url`. For a new server, create a server onboarding key in Core and configure the app as follows.
+
+```yaml
+connection_mode: outbound
+core_url: "https://komodo.example.com"
+connect_as: "home-assistant"
+onboarding_key: "REPLACE_WITH_TEMPORARY_ONBOARDING_KEY"
+core_public_keys:
+  - "REPLACE_WITH_CORE_PUBLIC_KEY"
+```
+
+Use a single HTTPS or WSS address with a trusted TLS certificate, including the port if needed. Use the exact server name in Core. For an existing server, check its connection direction and registered public key before switching. Remove the reusable onboarding key from the app and revoke it in Core once connected. Restart to confirm reconnection.
+
+Pinning the Core public key is recommended. With an empty list in outbound mode, Periphery trusts the first successful login and saves the key under `/data/keys/`. Outbound mode disables the listener. You can clear the host port mapping in Home Assistant. The `ssl_enabled` option only affects inbound connections.
+
+See [Komodo's connection guide](https://docs.mogh.tech/komodo/docs/setup/connect-servers) for onboarding and key rotation.

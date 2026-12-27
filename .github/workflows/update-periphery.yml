@@ -1,0 +1,42 @@
+name: Check Periphery releases
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: periphery-release-check
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Propose the latest stable v2 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/moghtech/komodo/releases/latest --jq .tag_name)
+          scripts/update-periphery.sh "$tag"
+          if git diff --quiet; then exit 0; fi
+
+          branch="updates/periphery-$tag"
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state all --json number --jq length)
+          if [[ "$existing" != 0 ]]; then exit 0; fi
+          docker buildx imagetools inspect "ghcr.io/moghtech/komodo-periphery:${tag#v}" >/dev/null
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add komodo-periphery/{Dockerfile,config.yaml,CHANGELOG.md}
+          git commit -m "Update Periphery to $tag"
+          git push origin "$branch"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$branch" \
+            --title "Update Periphery to $tag" \
+            --body "Review https://github.com/moghtech/komodo/releases/tag/$tag for Core compatibility and backup steps before merging. Home Assistant may auto-update after merge."

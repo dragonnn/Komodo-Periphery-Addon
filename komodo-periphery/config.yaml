@@ -23,7 +23,10 @@ map:
   - media:rw
   - ssl:rw
 options:
+  connection_mode: "inbound"
   core_url: ""
+  connect_as: ""
+  onboarding_key: ""
   core_public_keys: []
   ssl_enabled: true
   logging_level: "info"
@@ -37,7 +40,10 @@ options:
   include_disk_mounts: []
   exclude_disk_mounts: ["/dev", "/proc", "/sys"]
 schema:
+  connection_mode: list(inbound|outbound)?
   core_url: str?
+  connect_as: str?
+  onboarding_key: password?
   core_public_keys:
     - str
   ssl_enabled: bool
